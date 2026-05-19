@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from functools import cache
 from http.cookiejar import Cookie
 from http.cookiejar import CookieJar
+from os import environ
 from pathlib import Path
 from typing import Any
 from typing import Callable
@@ -115,7 +116,7 @@ async def lifespan(_app: FastAPI):
 
 
 app: FastAPI = FastAPI(
-    title="Fur Affinity API", servers=[{"url": "https://furaffinity-api.herokuapp.com"}],
+    title="Fur Affinity API", servers=[{"url": environ["API_URL"]}],
     version=__version__, openapi_tags=tags, description=description,
     license_info={"name": "European Union Public Licence v. 1.2", "url": "https://eupl.eu/1.2/en"},
     docs_url=None, redoc_url=None, lifespan=lifespan
