@@ -175,7 +175,7 @@ def handle_disallowed_path(_request: Request, err: faapi.exceptions.DisallowedPa
 
 @app.middleware("http")
 async def redirect_https(request: Request, call_next: Callable[[Request], Coroutine[Any, Any, Response]]):
-    if request.url.scheme.lower() == "http":
+    if request.url.scheme.lower() == "http" and request.url.hostname != "localhost":
         return RedirectResponse("https" + str(request.url).removeprefix("http"))
     else:
         return await call_next(request)
