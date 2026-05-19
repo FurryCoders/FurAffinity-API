@@ -95,7 +95,7 @@ def make_session(cookies: Union[list[CookieDict], CookieJar], cls: Type[Session]
     session.mount("http://", adapter)
     session.mount("https://", adapter)
 
-    session.headers["User-Agent"] = f"faapi/{__version__} Python/{python_version()} {(u := uname()).system}/{u.release}"
+    session.headers["User-Agent"] = "Mozilla/5.0 (X11; Linux i686; rv:150.0) Gecko/20100101 Firefox/150.0"
 
     for cookie in cookies:
         if isinstance(cookie, Cookie):
