@@ -3,8 +3,6 @@ from functools import cache
 from http.cookiejar import Cookie
 from http.cookiejar import CookieJar
 from pathlib import Path
-from platform import python_version
-from platform import uname
 from typing import Any
 from typing import Callable
 from typing import Coroutine
