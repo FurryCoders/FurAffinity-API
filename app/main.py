@@ -75,6 +75,28 @@ documentation_swagger: str = (root_folder / "docs" / "swagger.html").read_text()
 documentation_redoc: str = (root_folder / "docs" / "redoc.html").read_text()
 
 
+def make_session(cookies: Union[list[CookieDict], CookieJar], cls: Type[Session]) -> Session:
+    assert len(cookies), _raise_exception(Unauthorized("No cookies for session"))
+    session: Session = cls()
+
+    adapter = CurlCffiAdapter(impersonate_browser_type="firefox")
+    # noinspection HttpUrlsUsage
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+
+    session.headers["User-Agent"] = f"faapi/{__version__} Python/{python_version()} {(u := uname()).system}/{u.release}"
+
+    for cookie in cookies:
+        if isinstance(cookie, Cookie):
+            session.cookies.set(cookie.name, cookie.value or "")
+        else:
+            session.cookies.set(cookie["name"], cookie["value"])
+
+    return session
+
+faapi.base.make_session = make_session
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     _app.openapi()
