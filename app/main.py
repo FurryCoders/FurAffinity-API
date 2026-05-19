@@ -37,20 +37,22 @@ from .models import Body
 from .models import Error
 from .models import Journal
 from .models import JournalsFolder
+from .models import serialise_object
 from .models import Submission
 from .models import SubmissionPartial
 from .models import SubmissionsFolder
 from .models import User
 from .models import Watchlist
-from .models import serialise_object
 
 root_folder: Path = Path(__file__).parent.parent
 static_folder: Path = root_folder / "static"
 
-robots: RobotFileParser = faapi.connection.get_robots(faapi.connection.make_session(
-    [{"name": "a", "value": "0"}],
-    Session
-))
+robots: RobotFileParser = faapi.connection.get_robots(
+    faapi.connection.make_session(
+        [{"name": "a", "value": "0"}],
+        Session
+    )
+)
 robots_serialised: dict = serialise_object(robots)
 faapi.connection.get_robots = lambda *_: robots
 
@@ -103,6 +105,7 @@ def make_session(cookies: Union[list[CookieDict], CookieJar], cls: Type[Session]
 
     return session
 
+
 faapi.base.make_session = make_session
 
 
@@ -112,10 +115,13 @@ async def lifespan(_app: FastAPI):
     _app.openapi_schema["info"]["x-logo"] = {"url": "/static/logo.png"}
     yield
 
-app: FastAPI = FastAPI(title="Fur Affinity API", servers=[{"url": "https://furaffinity-api.herokuapp.com"}],
-                       version=__version__, openapi_tags=tags, description=description,
-                       license_info={"name": "European Union Public Licence v. 1.2", "url": "https://eupl.eu/1.2/en"},
-                       docs_url=None, redoc_url=None, lifespan=lifespan)
+
+app: FastAPI = FastAPI(
+    title="Fur Affinity API", servers=[{"url": "https://furaffinity-api.herokuapp.com"}],
+    version=__version__, openapi_tags=tags, description=description,
+    license_info={"name": "European Union Public Licence v. 1.2", "url": "https://eupl.eu/1.2/en"},
+    docs_url=None, redoc_url=None, lifespan=lifespan
+)
 app.add_route("/docs", lambda r: HTMLResponse(documentation_swagger), ["GET"])
 app.add_route("/redoc", lambda r: HTMLResponse(documentation_redoc), ["GET"])
 app.add_route("/", lambda r: RedirectResponse("/docs"), ["GET"])
@@ -182,8 +188,10 @@ def badge_json():
 
 @app.get("/badge/svg", response_class=Response, include_in_schema=False)
 def badge_svg(request: Request):
-    return get_badge("https://furaffinity-api.herokuapp.com" + app.url_path_for(badge_json.__name__),
-                     str(request.query_params))
+    return get_badge(
+        "https://furaffinity-api.herokuapp.com" + app.url_path_for(badge_json.__name__),
+        str(request.query_params)
+        )
 
 
 @app.get("/favicon.ico", response_class=RedirectResponse, include_in_schema=False)
@@ -199,8 +207,10 @@ async def serve_touch_icon():
     return RedirectResponse("/static/logo.png", 301)
 
 
-@app.post("/frontpage/", response_model=list[SubmissionPartial], response_class=ORJSONResponse, responses=responses,
-          tags=[tag_subs])
+@app.post(
+    "/frontpage/", response_model=list[SubmissionPartial], response_class=ORJSONResponse, responses=responses,
+    tags=[tag_subs]
+)
 async def get_frontpage(body: Body):
     """
     Get the most recent submissions.
@@ -210,8 +220,10 @@ async def get_frontpage(body: Body):
     return [dict(r) for r in results]
 
 
-@app.post("/submission/{submission_id}/",
-          response_model=Submission, response_class=ORJSONResponse, responses=responses, tags=[tag_subs])
+@app.post(
+    "/submission/{submission_id}/",
+    response_model=Submission, response_class=ORJSONResponse, responses=responses, tags=[tag_subs]
+)
 async def get_submission(submission_id: int, body: Body):
     """
     Get a submission
@@ -223,8 +235,10 @@ async def get_submission(submission_id: int, body: Body):
     return dict(results)
 
 
-@app.post("/submission/{submission_id}/file/",
-          response_class=RedirectResponse, status_code=302, responses=responses, tags=[tag_subs])
+@app.post(
+    "/submission/{submission_id}/file/",
+    response_class=RedirectResponse, status_code=302, responses=responses, tags=[tag_subs]
+)
 async def get_submission_file(submission_id: int, body: Body):
     """
     Redirect to a submission's file URL
@@ -234,8 +248,10 @@ async def get_submission_file(submission_id: int, body: Body):
     return RedirectResponse(results.file_url, status.HTTP_303_SEE_OTHER)
 
 
-@app.post("/journal/{journal_id}/", response_model=Journal, response_class=ORJSONResponse, responses=responses,
-          tags=[tag_jrns])
+@app.post(
+    "/journal/{journal_id}/", response_model=Journal, response_class=ORJSONResponse, responses=responses,
+    tags=[tag_jrns]
+)
 async def get_journal(journal_id: int, body: Body):
     """
     Get a journal
@@ -273,8 +289,10 @@ async def get_user(username: str, body: Body):
     return dict(results)
 
 
-@app.post("/user/{username}/watchlist/by/{page}/", response_model=Watchlist, response_class=ORJSONResponse,
-          responses=responses, tags=[tag_usrs])
+@app.post(
+    "/user/{username}/watchlist/by/{page}/", response_model=Watchlist, response_class=ORJSONResponse,
+    responses=responses, tags=[tag_usrs]
+)
 async def get_user_watchlist_by(username: str, page: int, body: Body):
     """
     Get a list of users watched by {username}
@@ -284,8 +302,10 @@ async def get_user_watchlist_by(username: str, page: int, body: Body):
     return {"results": [dict(u) for u in r], "next": n or None}
 
 
-@app.post("/user/{username}/watchlist/to/{page}/", response_model=Watchlist, response_class=ORJSONResponse,
-          responses=responses, tags=[tag_usrs])
+@app.post(
+    "/user/{username}/watchlist/to/{page}/", response_model=Watchlist, response_class=ORJSONResponse,
+    responses=responses, tags=[tag_usrs]
+)
 async def get_user_watchlist_to(username: str, page: int, body: Body):
     """
     Get a list of users watching {username}
@@ -295,9 +315,11 @@ async def get_user_watchlist_to(username: str, page: int, body: Body):
     return {"results": [dict(u) for u in r], "next": n or None}
 
 
-@app.post("/user/{username}/gallery/{page}/",
-          response_model=SubmissionsFolder, response_class=ORJSONResponse, responses=responses,
-          tags=[tag_usrs, tag_subs])
+@app.post(
+    "/user/{username}/gallery/{page}/",
+    response_model=SubmissionsFolder, response_class=ORJSONResponse, responses=responses,
+    tags=[tag_usrs, tag_subs]
+)
 async def get_gallery(username: str, page: int, body: Body):
     """
     Get a list of submissions from the user's gallery folder.
@@ -307,9 +329,11 @@ async def get_gallery(username: str, page: int, body: Body):
     return {"results": [dict(s) for s in r], "next": n or None}
 
 
-@app.post("/user/{username}/scraps/{page}/",
-          response_model=SubmissionsFolder, response_class=ORJSONResponse, responses=responses,
-          tags=[tag_usrs, tag_subs])
+@app.post(
+    "/user/{username}/scraps/{page}/",
+    response_model=SubmissionsFolder, response_class=ORJSONResponse, responses=responses,
+    tags=[tag_usrs, tag_subs]
+)
 async def get_scraps(username: str, page: int, body: Body):
     """
     Get a list of submissions from the user's scraps folder.
@@ -319,9 +343,11 @@ async def get_scraps(username: str, page: int, body: Body):
     return {"results": [dict(s) for s in r], "next": n or None}
 
 
-@app.post("/user/{username}/favorites/{page:path}",
-          response_model=SubmissionsFolder, response_class=ORJSONResponse, responses=responses,
-          tags=[tag_usrs, tag_subs])
+@app.post(
+    "/user/{username}/favorites/{page:path}",
+    response_model=SubmissionsFolder, response_class=ORJSONResponse, responses=responses,
+    tags=[tag_usrs, tag_subs]
+)
 async def get_favorites(username: str, page: str, body: Body):
     """
     Get a list of submissions from the user's favorites folder. Starting page should be 0 or '/'.
@@ -331,8 +357,10 @@ async def get_favorites(username: str, page: str, body: Body):
     return {"results": [dict(s) for s in r], "next": n or None}
 
 
-@app.post("/user/{username}/journals/{page}/",
-          response_model=JournalsFolder, response_class=ORJSONResponse, responses=responses, tags=[tag_usrs, tag_jrns])
+@app.post(
+    "/user/{username}/journals/{page}/",
+    response_model=JournalsFolder, response_class=ORJSONResponse, responses=responses, tags=[tag_usrs, tag_jrns]
+)
 async def get_journals(username: str, page: int, body: Body):
     """
     Get a list of journals from the user's journals folder.
