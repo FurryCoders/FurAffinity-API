@@ -24,6 +24,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.responses import ORJSONResponse
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from requests import HTTPError
 from requests import Session
 
 from .__version__ import __version__
@@ -144,6 +145,11 @@ def handle_http_exception(_request: Request, err: HTTPException):
     return ORJSONResponse({"detail": err.detail}, err.status_code)
 
 
+@app.exception_handler(HTTPError)
+def handle_http_error(_request: Request, err: HTTPError):
+    return ORJSONResponse({"detail": " ".join(map(str, err.args))}, err.response.status_code)
+
+
 # noinspection PyTypeChecker
 @app.exception_handler(faapi.exceptions.Unauthorized)
 @app.exception_handler(faapi.exceptions.NoticeMessage)
@@ -190,7 +196,7 @@ def badge_svg(request: Request):
     return get_badge(
         "https://furaffinity-api.herokuapp.com" + app.url_path_for(badge_json.__name__),
         str(request.query_params)
-        )
+    )
 
 
 @app.get("/favicon.ico", response_class=RedirectResponse, include_in_schema=False)
