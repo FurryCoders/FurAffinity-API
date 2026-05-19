@@ -10,6 +10,7 @@ faapi = "3.12.7"
 fastapi = "0.115.0"
 orjson = "3.10.7"
 uvicorn = "0.30.6"
+curl-adapter = "1.2.1"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
