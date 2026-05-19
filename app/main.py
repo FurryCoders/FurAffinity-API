@@ -1,13 +1,21 @@
 from contextlib import asynccontextmanager
 from functools import cache
+from http.cookiejar import Cookie
+from http.cookiejar import CookieJar
 from pathlib import Path
+from platform import python_version
+from platform import uname
 from typing import Any
 from typing import Callable
 from typing import Coroutine
+from typing import Type
+from typing import Union
 from urllib.robotparser import RobotFileParser
 
 import faapi
 import requests
+from curl_adapter import CurlCffiAdapter
+from faapi.connection import CookieDict
 from fastapi import FastAPI
 from fastapi import Request
 from fastapi import Response
@@ -76,7 +84,8 @@ documentation_redoc: str = (root_folder / "docs" / "redoc.html").read_text()
 
 
 def make_session(cookies: Union[list[CookieDict], CookieJar], cls: Type[Session]) -> Session:
-    assert len(cookies), _raise_exception(Unauthorized("No cookies for session"))
+    if not cookies:
+        raise Unauthorized("No cookies for session")
     session: Session = cls()
 
     adapter = CurlCffiAdapter(impersonate_browser_type="firefox")
