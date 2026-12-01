@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
 
 env:
-  PYTHON_VERSION: 3.13.5
+  PYTHON_VERSION: 3.13.18
 
 jobs:
   flake8:
     name: Flake8
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v4
@@ -25,7 +25,7 @@ jobs:
 
   mypy:
     name: mypy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v4
