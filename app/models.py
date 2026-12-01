@@ -2,6 +2,7 @@ from __future__ import annotations
 from datetime import datetime
 from hashlib import sha1
 from typing import Any
+from uuid import UUID
 
 from pydantic import BaseModel
 from pydantic import Field
@@ -72,6 +73,7 @@ class User(BaseModel):
     """
     User information from their personal page
     """
+    id: UUID = Field(description="The user's unique ID")
     name: str = Field(description="User's name (as it appears on their page)")
     status: str = Field(description="User's status (~, !, etc.)")
     title: str = Field(description="User's title")
