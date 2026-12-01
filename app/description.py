@@ -13,4 +13,10 @@ description: str = f"""
 Use the Fur Affinity API badge for your projects! [![](https://furaffinity-api.herokuapp.com/badge/svg)](https://furaffinity-api.herokuapp.com/badge/svg)
 
 _The badge is provided via [Shields.io](https://shields.io/)._
+
+### Sunsetting on 31st December 2026
+
+FA has been increasingly unstable and receiving constant, parser-breaking updates the last few months and their CloudFlare protection has been deployed so often that this API has been nigh unusable on most days.
+
+Because of that, and the official API that will be release soon(tm), this page will go offline on the 31st of December 2026.
 """
